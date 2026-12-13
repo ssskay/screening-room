@@ -7,7 +7,7 @@ probe_cache.json
 stills/
 logs/
 audits/
-tests/last_run.txt
+tests/last_run*.txt
 tests/screens/
 tests/*.out
 # passwords, keys and settings

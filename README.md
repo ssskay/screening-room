@@ -4,7 +4,7 @@ Have some videos you want to share with friends? This is a front end for them.
 Point it at a folder of your own videos (home videos, recorded talks, con panels, public-domain films) and it gives your friends a password-protected site to browse and watch them in the browser.
 I built it to share videos with friends without uploading them anywhere.
 
-![Home page](docs/screenshot-home.png)
+![Home page with the demo films](docs/screenshot-home.png)
 
 It's one Python file with no packages to install. Each folder becomes a series, each video gets a card, and friends can search, filter, pick up where they left off, and ask you for things you don't have up yet. If ffmpeg is installed, cards show stills, running times and resolutions; without it, videos get title cards and still play.
 
@@ -20,7 +20,9 @@ Double-click **Open Screening Room.command**. The first time, it makes `config.j
 
 Put your videos in `media/`, then double-click **Rebuild index.command**. It scans the folder, reads any `info.json` files next to the videos, and makes stills if ffmpeg is installed (`brew install ffmpeg`). The site picks up the new index by itself.
 
-To try it with sample videos first, run `python3 tools/make_sample_library.py` (it needs ffmpeg and draws a dozen short test videos into `sample-library/`), set `media_folder` to `sample-library` in `config.json`, and rebuild the index.
+To try it before adding your own videos, use the demo films (the ones in the screenshots). `python3 tools/fetch_demo_films.py` downloads three Blender Foundation open movies (about 940 MB) from download.blender.org into `demo-films/`, and `python3 tools/make_demo_excerpts.py` cuts excerpts, a two-part video and chapters from them. Set `media_folder` to `demo-films` and `collections_file` to `collections.demo.json` in `config.json`, then rebuild the index.
+
+Without downloading anything, `python3 tools/make_sample_library.py` draws a dozen short test-pattern videos into `sample-library/` with ffmpeg.
 
 ### Anywhere else
 
@@ -88,6 +90,16 @@ Chapters go in `<video name>.chapters.json` and show as "Skip to" buttons under 
 For a video in parts, add `"part": 2` to a chapter that is in part 2.
 
 Collections are shelves you put together by hand. Copy `collections.example.json` to `collections.json` and edit it. Each collection lists videos by title, or uses a rule (`tag`, `person`, `role`, `series` or `year`), or both.
+
+## Demo films
+
+The screenshots above and the demo library use these films, which the Blender Foundation shares under Creative Commons Attribution licences:
+
+- Big Buck Bunny, (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org. Licensed under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/).
+- Elephants Dream, (c) copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org. Licensed under [Creative Commons Attribution 2.5](https://creativecommons.org/licenses/by/2.5/).
+- Tears of Steel, (CC) Blender Foundation / mango.blender.org. Licensed under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+The excerpts and the two-part copy are cut from these films with no other changes. The chapter titles for Big Buck Bunny were written for this demo. Sintel isn't included because download.blender.org offers it only as MKV, which doesn't play in browsers. `demo-films/SOURCES.txt` lists where each file came from.
 
 ## Sharing it with friends
 

@@ -132,7 +132,7 @@ def e(s) -> str:
 
 
 def plural(n: int, word: str) -> str:
-    return f"{n:,} {word}{'' if n == 1 else 's'}"
+    return f"{n:,} {word}{'' if n == 1 or word.endswith('series') else 's'}"
 
 
 def js_json(o) -> str:
@@ -192,6 +192,8 @@ def res_label(w, h) -> str:
     """Resolution badge from the shorter side, so vertical videos are labelled the same way."""
     w, h = int(w or 0), int(h or 0)
     side = min(w, h) if w and h else h
+    if w and h:   # a letterboxed 1280x534 film is 720p: go by the long side when the picture is wider than 16:9
+        side = max(side, round(max(w, h) * 9 / 16))
     if not side:
         return ""
     for floor, lab in ((2000, "4K"), (1400, "1440p"), (1000, "1080p"), (700, "720p"), (540, "576p"), (440, "480p")):
@@ -1170,7 +1172,8 @@ p.sent{color:var(--accent);font-weight:600}
 .row::-webkit-scrollbar{display:none}
 .row > *{scroll-snap-align:start}
 @media (max-width:1200px){.row{grid-auto-columns:calc((100% - 3*16px)/4)}}
-@media (max-width:800px){.row{grid-auto-columns:44%;gap:12px}.shelf .head p.sub{order:3;flex-basis:100%}}
+@media (max-width:800px){.row{grid-auto-columns:44%;gap:12px}
+ .shelf .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.shelf .head p.sub{grid-column:1/-1;grid-row:2}}
 .arrow{position:absolute;top:50px;bottom:12px;width:52px;z-index:5;display:flex;align-items:center;justify-content:center;min-height:0;padding:0;border-radius:0;background:linear-gradient(90deg,rgba(14,14,16,.95),rgba(14,14,16,0));font-size:2rem;font-weight:400;color:#fff}
 .arrow.l{left:-8px}
 .arrow.r{right:-8px;background:linear-gradient(270deg,rgba(14,14,16,.95),rgba(14,14,16,0))}
@@ -2303,12 +2306,15 @@ class Handler(BaseHTTPRequestHandler):
             busy = _streams["n"] >= S.max_streams
             if not busy:
                 _streams["n"] += 1
+                now_open = _streams["n"]
         if busy:
             log.warning("stream BUSY: %d open; refused who=%r id=%s part=%s", S.max_streams, _req.who, vid, n)
             return self.send(503, layout("Busy", '<div class="phead"><h1>Too many people are watching right now</h1></div>'
                                          f'<p class="empty">Please try again in a few minutes. <a href="/v/{vid}">Back to the video</a></p>'),
                              headers=[("Retry-After", "60")])
         sent, t0 = 0, time.time()
+        if self.command != "HEAD":
+            log.info("stream start who=%r id=%s part=%s range=%d-%d of %d open=%d", _req.who, vid, n, start, end, size, now_open)
         try:
             f = open(path, "rb")
         except OSError:
@@ -2532,6 +2538,7 @@ def selfcheck() -> int:
     check("date in name", clean_title("2024-03-14 Soil Basics"), ("Soil Basics", "2024-03-14"))
     check("resolution 1080p", res_label(1920, 1080), "1080p")
     check("vertical video labelled by the shorter side", res_label(1080, 1920), "1080p")
+    check("letterboxed 1280x534 film is 720p", res_label(1280, 534), "720p")
     check("srt to vtt", srt_to_vtt("1\n00:00:01,500 --> 00:00:03,000\nHello\n"), "WEBVTT\n\n00:00:01.500 --> 00:00:03.000\nHello\n\n")
     check("chapter time 1:02:03", parse_time("1:02:03"), 3723.0)
     check("H.264 MP4 plays directly", play_mode(".mp4", {"vcodec": "h264", "acodec": "aac"})[0], "direct")

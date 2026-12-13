@@ -1,0 +1,22 @@
+{
+  "collections": [
+    {
+      "slug": "blender-open-movies",
+      "title": "Blender open movies",
+      "line": "The full films, made by the Blender Foundation and shared under Creative Commons.",
+      "videos": ["Big Buck Bunny", "Elephants Dream", "Tears of Steel"]
+    },
+    {
+      "slug": "excerpts",
+      "title": "Excerpts",
+      "line": "A minute or so from each film.",
+      "rule": {"series": "Excerpts"}
+    },
+    {
+      "slug": "big-buck-bunny",
+      "title": "Everything Big Buck Bunny",
+      "line": "The film and its excerpts.",
+      "rule": {"tag": "Big Buck Bunny"}
+    }
+  ]
+}
