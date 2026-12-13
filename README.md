@@ -1,7 +1,7 @@
-# Screening Room
+# Screening Room: a private streaming site for your own videos
 
-Have some videos you want to share with friends? This is a front end for them.
-Point it at a folder of your own videos (home videos, recorded talks, con panels, public-domain films) and it gives your friends a password-protected site to browse and watch them in the browser.
+Have some videos you want to share with friends or family? Screening Room is a self-hosted, password-protected site for them.
+Point it at a folder of your own videos (home videos, recorded talks, con panels, public-domain films) and it gives the people you invite a streaming-style site to browse and watch in the browser.
 I built it to share videos with friends without uploading them anywhere.
 
 ![Home page with the demo films](docs/screenshot-home.png)
@@ -11,6 +11,17 @@ It's one Python file with no packages to install. Each folder becomes a series, 
 ![A series page with filters](docs/screenshot-series.png)
 
 ![Watching a video, with chapter buttons under the player](docs/screenshot-video.png)
+
+## What it's for
+
+Videos you own and want a small group to watch:
+
+- family home videos, for relatives who live in other cities
+- kids' recitals, school plays and games that shouldn't go on a public site
+- wedding footage for the guests
+- a club's or group's own recordings: meetup talks, rehearsals, game nights
+- your own stream archives
+- recorded classes and workshops for one group of students
 
 ## Use it
 
