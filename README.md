@@ -1,0 +1,125 @@
+# Screening Room
+
+Have some videos you want to share with friends? This is a front end for them.
+Point it at a folder of your own videos (home videos, recorded talks, con panels, public-domain films) and it gives your friends a password-protected site to browse and watch them in the browser.
+I built it to share videos with friends without uploading them anywhere.
+
+![Home page](docs/screenshot-home.png)
+
+It's one Python file with no packages to install. Each folder becomes a series, each video gets a card, and friends can search, filter, pick up where they left off, and ask you for things you don't have up yet. If ffmpeg is installed, cards show stills, running times and resolutions; without it, videos get title cards and still play.
+
+![A series page with filters](docs/screenshot-series.png)
+
+![Watching a video, with chapter buttons under the player](docs/screenshot-video.png)
+
+## Use it
+
+### On a Mac
+
+Double-click **Open Screening Room.command**. The first time, it makes `config.json`, an empty `media` folder, a password for your friends and an owner key. It starts the site and opens it in a new browser window, logged in as you.
+
+Put your videos in `media/`, then double-click **Rebuild index.command**. It scans the folder, reads any `info.json` files next to the videos, and makes stills if ffmpeg is installed (`brew install ffmpeg`). The site picks up the new index by itself.
+
+To try it with sample videos first, run `python3 tools/make_sample_library.py` (it needs ffmpeg and draws a dozen short test videos into `sample-library/`), set `media_folder` to `sample-library` in `config.json`, and rebuild the index.
+
+### Anywhere else
+
+You need Python 3.10 or newer. ffmpeg is optional.
+
+```
+python3 screening_room.py                  # start the site
+python3 screening_room.py index --stills   # rebuild the index and make stills
+python3 screening_room.py owner-link       # print your owner login link
+python3 screening_room.py selfcheck        # run the built-in checks
+```
+
+The site runs on http://127.0.0.1:5570/ by default. The friends' password is printed the first time and kept in `friend_password.txt`. You log in as the owner with the link from `owner-link`; that session can star videos as picks and see the Owner page, which lists requests and the friends' password.
+
+## How to lay out the folder
+
+```
+media/
+  Garden Club Talks 2024/          a folder is a series
+    info.json                      optional: about the whole series
+    2024-03-14 Soil Basics.mp4     a date at the start of the name becomes the video's date
+    2024-03-14 Soil Basics.info.json
+    2024-05-09 Seed Saving.mp4
+    2024-05-09 Seed Saving.en.srt  subtitles (.srt or .vtt) with the same name
+    2024-07-11 Pruning.mp4
+    2024-07-11 Pruning.chapters.json
+  Family Trip/
+    Day 3 Tide Pools part 1.mp4    "part 1", "part 2" (or -pt1, -pt2) play as one video in parts
+    Day 3 Tide Pools part 2.mp4
+  Backyard Telescope Night.mp4     a video outside any folder is a standalone video
+```
+
+Folders whose names start with `.` or `_` are skipped. Subfolders inside a series folder belong to that series. A picture with the same name as a video (`2024-03-14 Soil Basics.jpg`), or a `poster.jpg` in a series folder, is used when there are no stills.
+
+MP4 files with H.264 video and AAC audio play in every browser. HEVC, AV1 and WebM files play in browsers that support them; the site asks each browser. Anything else (MKV, AVI, MPEG, and so on) is listed with a note that the format doesn't play in browsers, and an **I'm interested** button that tells you someone wants it. Converting those files to H.264 MP4 makes them playable.
+
+### A cloud drive or another computer
+
+The media folder can be anywhere the computer running the site can read, including a cloud drive mounted as a folder (for example with rclone). The site only reads the files.
+
+## Sidecar files
+
+A video's info file sits next to it with the same name plus `.info.json` (`2024-03-14 Soil Basics.info.json`); a series' `info.json` sits in its folder. Every field is optional:
+
+```json
+{
+  "title": "Soil Basics",
+  "date": "2024-03-14",
+  "place": "Community garden shed",
+  "people": [{"name": "Tobias Fennimore", "role": "Speaker"}],
+  "tags": ["gardening", "soil"],
+  "notes": "How to read your soil before spring planting.",
+  "poster": "soil-basics.jpg"
+}
+```
+
+A series' `info.json` takes the same fields. Its people, tags and place are added to every video in the folder.
+
+Chapters go in `<video name>.chapters.json` and show as "Skip to" buttons under the player:
+
+```json
+{"chapters": [{"time": "0:00", "title": "Welcome"}, {"time": "12:30", "title": "Questions"}]}
+```
+
+For a video in parts, add `"part": 2` to a chapter that is in part 2.
+
+Collections are shelves you put together by hand. Copy `collections.example.json` to `collections.json` and edit it. Each collection lists videos by title, or uses a rule (`tag`, `person`, `role`, `series` or `year`), or both.
+
+## Sharing it with friends
+
+By default the site only answers on your own computer. To share it, run it on a computer or server you control that stays on, set `host` to `0.0.0.0` (or put it behind a web server you already run), and give your friends the address and the password. Use HTTPS if it is reachable from the internet, and set `cookie_secure` to `true` once it is. Everyone shares one password; writing a new one into `friend_password.txt` logs everyone out. Only share videos you have the right to share.
+
+## Settings
+
+`config.json` is made the first time the site starts. JSON has no comments, so here is what each setting does. Paths can be relative to the folder `config.json` is in.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `site_title` | `Screening Room` | The name at the top of every page |
+| `media_folder` | `media` | The folder of videos to show |
+| `data_folder` | `.` | Where the index, stills, logs, passwords and requests go |
+| `collections_file` | `collections.json` | Your collections, if you make any |
+| `host` | `127.0.0.1` | The address to listen on; `0.0.0.0` to let other computers reach it |
+| `port` | `5570` | The port to listen on |
+| `max_streams` | `6` | How many videos can play at once; past that, viewers see a "try again in a few minutes" page |
+| `owner_name` | `Owner` | Your name on the site ("Owner's picks"); friends can't log in with it |
+| `cookie_secure` | `false` | Set to `true` when the site is served over HTTPS |
+| `ffmpeg`, `ffprobe` | `ffmpeg`, `ffprobe` | Where to find them, if they aren't on the usual path |
+
+Logs go to `logs/app.log`: one line per request with the time, path, who, status and milliseconds, plus logins, requests, picks and streams. `tests/smoke_test.sh` and `tests/screens.sh` are the checks used while building it; they run against the sample library on a test port.
+
+## Not in v1
+
+Per-friend accounts and playlists, smaller copies for slow connections, and converting files on the fly.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+---
+
+Made by Sara Kay — [sarakay.me](https://sarakay.me)

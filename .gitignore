@@ -1,0 +1,26 @@
+# your videos and everything made from them stay on your computer
+media/
+sample-library/
+demo-films/
+catalog.json
+probe_cache.json
+stills/
+logs/
+audits/
+tests/last_run.txt
+tests/screens/
+tests/*.out
+# passwords, keys and settings
+friend_password.txt
+owner_key.txt
+cookie_secret.txt
+config.json
+collections.json
+requests.jsonl
+picks.json
+progress.json
+*.tmp
+*.pid
+attic/
+__pycache__/
+.DS_Store

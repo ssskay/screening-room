@@ -1,0 +1,22 @@
+{
+  "collections": [
+    {
+      "slug": "talks-and-panels",
+      "title": "Talks and panels",
+      "line": "Every talk and Q&A from the garden club.",
+      "rule": {"series": "Garden Club Talks 2024"}
+    },
+    {
+      "slug": "summer-2023",
+      "title": "Summer 2023",
+      "line": "The coast trip and the choir's spring concert.",
+      "videos": ["Day 1 Arrival", "Day 2 Lighthouse", "Day 3 Tide Pools", "Spring Concert"]
+    },
+    {
+      "slug": "with-juniper-okafor",
+      "title": "With Juniper Okafor",
+      "line": "Everything Juniper spoke at.",
+      "rule": {"person": "Juniper Okafor"}
+    }
+  ]
+}

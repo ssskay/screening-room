@@ -1,0 +1,13 @@
+{
+  "site_title": "Screening Room",
+  "media_folder": "media",
+  "data_folder": ".",
+  "collections_file": "collections.json",
+  "host": "127.0.0.1",
+  "port": 5570,
+  "max_streams": 6,
+  "owner_name": "Owner",
+  "cookie_secure": false,
+  "ffmpeg": "ffmpeg",
+  "ffprobe": "ffprobe"
+}
