@@ -26,6 +26,7 @@ export SR_CONFIG=$T/config.json
 export PYTHONDONTWRITEBYTECODE=1   # no __pycache__ in the repo folder
 
 "$PY" screening_room.py selfcheck > $T/selfcheck.txt 2>&1 && ok "selfcheck: $(tail -1 $T/selfcheck.txt)" || bad "selfcheck: $(grep FAIL $T/selfcheck.txt | head -3)"
+"$PY" tools/captions.py selfcheck > $T/captions.txt 2>&1 && ok "captions $(tail -1 $T/captions.txt)" || bad "captions selfcheck: $(grep FAIL $T/captions.txt | head -3)"
 "$PY" screening_room.py index --stills > $T/index.txt 2>&1 && ok "index --stills: $(grep '^index:' $T/index.txt)" || bad "index failed: $(tail -3 $T/index.txt)"
 grep -q 'series' $T/index.txt && ! grep -q 'seriess' $T/index.txt && ok "index line spells the plural of series correctly" || bad "plural of series"
 grep -q '^stills:' $T/index.txt && ok "$(grep '^stills:' $T/index.txt)" || bad "no stills line"

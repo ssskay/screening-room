@@ -102,6 +102,61 @@ For a video in parts, add `"part": 2` to a chapter that is in part 2.
 
 Collections are shelves you put together by hand. Copy `collections.example.json` to `collections.json` and edit it. Each collection lists videos by title, or uses a rule (`tag`, `person`, `role`, `series` or `year`), or both.
 
+## Captions
+
+`tools/captions.py` makes caption files for your videos. Screening Room already shows a `.vtt` or `.srt` file that sits next to a video as a subtitle track, so there is nothing to switch on in the site.
+
+It makes captions three ways:
+
+- **Auto**: captions in the words it hears.
+- **Script**: you have the script (a play, a prepared talk, a service that follows a text). The captions use the script's wording, with the speaker's name where the speaker changes, timed from the recording. Parts that aren't in the script keep the words that were heard.
+- **Borrow**: another recording of the same script already has a caption file. Its wording and line breaks are fitted to this recording's timing, so one caption file can serve every performance of the same script.
+
+Each one starts with a listening step that writes down every word with its time:
+
+```
+python3 tools/captions.py listen "media/School Play/Friday night.mp4"
+python3 tools/captions.py script "media/School Play/Friday night.mp4" --script play.txt
+python3 tools/captions.py borrow "media/School Play/Saturday night.mp4" --from "media/School Play/Friday night.en.vtt"
+python3 tools/captions.py auto   "media/Family Trip/Day 3 Tide Pools part 1.mp4" "media/Family Trip/Day 3 Tide Pools part 2.mp4"
+python3 tools/captions.py checkpage "media/School Play"
+```
+
+Listening is the only step that needs anything installed: ffmpeg, and one of mlx-whisper (Apple silicon), faster-whisper or openai-whisper. The site itself still needs nothing. For a video in parts, give the parts in order. The script format is described at the top of `tools/captions.py`; a plain-text play from Project Gutenberg works as it is. If a narrator reads the stage directions aloud, add `--directions spoken`.
+
+The tool never replaces a caption file it didn't write unless you pass `--force`. Each run writes its numbers to a `_captions` folder next to the videos (the site skips folders that start with `_`) and a line to `logs/captions.log`. `checkpage` makes a page with those numbers and a dozen moments per video to play and compare with the caption by ear. `python3 tools/captions.py selfcheck` runs the built-in checks without any audio.
+
+### How well it works
+
+Measured on fifteen public-domain readings of the Gettysburg Address by LibriVox volunteers: fifteen voices and paces, from under two minutes to three and a half, 41 minutes in all. One reading was captioned from the text of the speech. The other fourteen borrowed that caption file.
+
+| | |
+|---|---|
+| Captioned from the text (1 reading) | All 3 paragraphs found. 96% of captions start within half a second of a word heard exactly as written. |
+| Borrowed (14 readings) | 28 or 29 of the 29 source captions found in every reading. 95% to 100% of caption time in the source's wording. |
+| Borrowed captions against captions made straight from the text | 338 of 403 lines could be paired by their words. Of those, the starts are within 0.5 s for 96% in the median reading (76% in the worst, 100% in the best) and within 1 s for at least 90% in every reading. |
+| Words shown twice or out of order | 0 in all 15 readings |
+
+These times are measured against the word times from the listening step. Nobody timed these captions by hand, so the table shows how closely the text's words follow the words that were heard, and it does not measure the listening step's own timing. The check page is there to judge that by ear.
+
+Listening to the 41 minutes took about a minute and a half on an Apple silicon MacBook Pro with mlx-whisper's turbo model. Fitting the text and writing the caption files takes about a second per recording.
+
+What it doesn't do yet: songs get no special handling, and a spoken introduction that isn't in the script comes out in the heard words, which can read choppily. Short lines spoken quickly can show for under a second.
+
+### Try it on the demo readings
+
+```
+python3 tools/fetch_demo_readings.py
+python3 tools/captions.py listen "demo-readings/The Gettysburg Address/"*.mp4
+python3 tools/captions.py script "demo-readings/The Gettysburg Address/Read by AMB.mp4" --script demo-readings/_script/gettysburg-address.txt
+python3 tools/captions.py borrow "demo-readings/The Gettysburg Address/Read by DJ.mp4" --from "demo-readings/The Gettysburg Address/Read by AMB.en.vtt"
+python3 tools/captions.py checkpage "demo-readings/The Gettysburg Address"
+```
+
+The first line downloads about 17 MB from archive.org and makes each reading into a video with a title card. Then set `media_folder` to `demo-readings` and rebuild the index to watch them with captions.
+
+The readings were published by LibriVox for the speech's 150th anniversary in 2013 and are in the public domain, as is the speech. `demo-readings/SOURCES.txt` lists each file's address and the licence archive.org reports for the item.
+
 ## Demo films
 
 The screenshots above and the demo library use these films, which the Blender Foundation shares under Creative Commons Attribution licences:
